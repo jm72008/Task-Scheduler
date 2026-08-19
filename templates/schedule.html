@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Your Weekly Schedule</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container">
+    <h1>Your Suggested Weekly Schedule</h1>
+    <a href="/" class="back-link">← Back to tasks</a>
+
+    <div class="week-grid">
+        {% for day in days %}
+        <div class="day-column">
+            <h3>{{ day }}</h3>
+            <p class="hours-available">{{ "%.1f"|format(available[day]) }} hrs available</p>
+            {% if schedule[day] %}
+                {% for t in schedule[day] %}
+                <div class="task-card priority-{{ 'high' if t.interest >= 7 else ('mid' if t.interest >= 4 else 'low') }}">
+                    <strong>{{ t.name }}</strong>
+                    <span>{{ t.duration_minutes }} min · {{ t.area }}</span>
+                    <span class="pref">{{ t.time_preference }}</span>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="empty-day">Nothing scheduled</p>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if unscheduled %}
+    <div class="panel unscheduled-panel">
+        <h2>Couldn't fit this week ({{ unscheduled|length }})</h2>
+        <p class="note">These tasks didn't fit in your available hours. Consider freeing up time,
+           shortening the task, or moving it to next week.</p>
+        <ul>
+            {% for t in unscheduled %}
+            <li>{{ t.name }} — {{ t.duration_minutes }} min (interest {{ t.interest }}, urgency {{ t.urgency }})</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+</div>
+</body>
+</html>

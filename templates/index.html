@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Weekly Task Scheduler</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container">
+    <h1>Weekly Task Scheduler</h1>
+    <p class="subtitle">Add your tasks, set your week, and generate a suggested schedule.</p>
+
+    <div class="panel">
+        <h2>Weekly Settings</h2>
+        <form action="/settings" method="post" class="settings-form">
+            <div class="row">
+                <label>Wake time
+                    <input type="time" name="wake_time" value="{{ state.wake_time }}">
+                </label>
+                <label>Sleep time
+                    <input type="time" name="sleep_time" value="{{ state.sleep_time }}">
+                </label>
+            </div>
+            <h3>Blocked hours per day (school, meals, fixed commitments)</h3>
+            <div class="blocked-grid">
+                {% for day in days %}
+                <label class="blocked-label">{{ day[:3] }}
+                    <input type="number" step="0.5" min="0" max="24"
+                           name="blocked_{{ day }}"
+                           value="{{ state.blocked_hours[day] }}">
+                </label>
+                {% endfor %}
+            </div>
+            <button type="submit">Save Settings</button>
+        </form>
+    </div>
+
+    <div class="panel">
+        <h2>Add a Task</h2>
+        <form action="/add_task" method="post" class="task-form">
+            <div class="row">
+                <label>Task name
+                    <input type="text" name="name" required>
+                </label>
+                <label>Area of study
+                    <input type="text" name="area" placeholder="e.g. Math, CS">
+                </label>
+            </div>
+            <label>Description
+                <input type="text" name="description" placeholder="Optional details">
+            </label>
+            <div class="row">
+                <label>Duration (minutes)
+                    <input type="number" name="duration_minutes" min="5" step="5" required>
+                </label>
+                <label>Preferred time of day
+                    <select name="time_preference">
+                        <option>No preference</option>
+                        <option>Morning</option>
+                        <option>Afternoon</option>
+                        <option>Evening</option>
+                    </select>
+                </label>
+            </div>
+            <div class="row sliders">
+                <label>Interest (1-10)
+                    <input type="number" name="interest" min="1" max="10" value="5" required>
+                </label>
+                <label>Difficulty (1-10)
+                    <input type="number" name="difficulty" min="1" max="10" value="5" required>
+                </label>
+                <label>Urgency (1-10)
+                    <input type="number" name="urgency" min="1" max="10" value="5" required>
+                </label>
+            </div>
+            <button type="submit">Add Task</button>
+        </form>
+    </div>
+
+    <div class="panel">
+        <h2>Your Tasks ({{ tasks|length }})</h2>
+        {% if tasks %}
+        <table class="task-table">
+            <tr>
+                <th>Name</th><th>Area</th><th>Duration</th>
+                <th>Interest</th><th>Difficulty</th><th>Urgency</th><th>Time Pref</th><th></th>
+            </tr>
+            {% for t in tasks %}
+            <tr>
+                <td>{{ t.name }}</td>
+                <td>{{ t.area }}</td>
+                <td>{{ t.duration_minutes }} min</td>
+                <td>{{ t.interest }}</td>
+                <td>{{ t.difficulty }}</td>
+                <td>{{ t.urgency }}</td>
+                <td>{{ t.time_preference }}</td>
+                <td>
+                    <form action="/delete_task/{{ loop.index0 }}" method="post">
+                        <button type="submit" class="delete-btn">×</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% else %}
+        <p class="empty">No tasks added yet.</p>
+        {% endif %}
+    </div>
+
+    <a href="/generate" class="generate-btn">Generate Weekly Schedule →</a>
+</div>
+</body>
+</html>
